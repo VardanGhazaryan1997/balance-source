@@ -1,0 +1,17 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+Generated/
+xcuserdata/
+.DS_Store
+artifacts/
+
+# Never commit signing material or secrets
+*.p12
+*.cer
+*.mobileprovision
+*.p8
+*.pem
+.env
+.env.*

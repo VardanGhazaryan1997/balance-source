@@ -1,0 +1,145 @@
+# Source of truth for the Xcode project. Generate it on a Mac with `xcodegen generate`.
+# Balance.xcodeproj and Generated/ are not committed. See Documentation/ADR/0002-xcodegen.md.
+name: Balance
+options:
+  minimumXcodeGenVersion: 2.40.0
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Placeholder. Replace it with your own identifier before signing.
+    BALANCE_BUNDLE_ID: com.example.balance
+packages:
+  BalanceDomain: { path: Packages/BalanceDomain }
+  BalanceFeatures: { path: Packages/BalanceFeatures }
+  BalanceMockData: { path: Packages/BalanceMockData }
+  BalanceHealthKit: { path: Packages/BalanceHealthKit }
+  BalancePersistence: { path: Packages/BalancePersistence }
+  BalanceSynchronization: { path: Packages/BalanceSynchronization }
+
+targetTemplates:
+  App:
+    type: application
+    sources:
+      - Applications/Shared
+      - Applications/Support/Assets.xcassets
+      - path: Applications/Support/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: BalanceDomain
+      - package: BalanceFeatures
+      - package: BalanceMockData
+      - package: BalanceHealthKit
+      - package: BalancePersistence
+      - package: BalanceSynchronization
+    entitlements:
+      path: Generated/${target_name}.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
+        com.apple.security.application-groups: [group.$(BALANCE_BUNDLE_ID)]
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Widgets:
+    type: app-extension
+    sources:
+      - Extensions/Widgets
+      - path: Applications/Support/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: BalanceFeatures
+    entitlements:
+      path: Generated/${target_name}.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(BALANCE_BUNDLE_ID)]
+    info:
+      path: Generated/${target_name}-Info.plist
+      properties:
+        CFBundleDisplayName: Balance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BalanceAppGroup: group.$(BALANCE_BUNDLE_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+targets:
+  Balance:
+    templates: [App]
+    platform: iOS
+    sources: [Applications/BalanceiOS]
+    dependencies:
+      - target: BalanceWidgets
+      - target: BalanceWatch
+    info:
+      path: Generated/Balance-Info.plist
+      properties:
+        CFBundleDisplayName: Balance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BalanceAppGroup: group.$(BALANCE_BUNDLE_ID)
+        NSHealthShareUsageDescription: Balance compares your heart rate variability, resting heart rate, breathing rate and sleep with your own usual range. The data stays on your devices.
+        UILaunchScreen: {}
+        # Balance contains no encryption of its own.
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BALANCE_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+  BalanceWatch:
+    templates: [App]
+    platform: watchOS
+    sources: [Applications/BalanceWatchOS]
+    dependencies:
+      - target: BalanceWatchWidgets
+    info:
+      path: Generated/BalanceWatch-Info.plist
+      properties:
+        CFBundleDisplayName: Balance
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        BalanceAppGroup: group.$(BALANCE_BUNDLE_ID)
+        NSHealthShareUsageDescription: Balance compares your heart rate variability, resting heart rate, breathing rate and sleep with your own usual range. The data stays on your devices.
+        WKApplication: true
+        ITSAppUsesNonExemptEncryption: false
+        WKCompanionAppBundleIdentifier: $(BALANCE_BUNDLE_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BALANCE_BUNDLE_ID).watchkitapp
+  BalanceWidgets:
+    templates: [Widgets]
+    platform: iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BALANCE_BUNDLE_ID).widgets
+  BalanceWatchWidgets:
+    templates: [Widgets]
+    platform: watchOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BALANCE_BUNDLE_ID).watchkitapp.widgets
+  BalanceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Applications/BalanceiOSUITests]
+    dependencies:
+      - target: Balance
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BALANCE_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  Balance:
+    build:
+      targets: { Balance: all, BalanceUITests: [test] }
+    test:
+      targets: [BalanceUITests]
+  BalanceWatch:
+    build:
+      targets: { BalanceWatch: all }
