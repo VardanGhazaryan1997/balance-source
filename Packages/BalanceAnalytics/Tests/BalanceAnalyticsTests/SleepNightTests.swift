@@ -20,7 +20,8 @@ import Testing
         #expect(nights.count == 1)
         #expect(night.day == today)
         #expect(night.timeAsleep == 7 * 3_600)
-        #expect(night.stageDurations == [.core: 4 * 3_600, .rem: 3 * 3_600])
+        let expected: [SleepStage: TimeInterval] = [.core: 14_400, .rem: 10_800]
+        #expect(night.stageDurations == expected)
     }
 
     @Test func overlappingSegmentsAndSecondTrackerAreNotDoubleCounted() {

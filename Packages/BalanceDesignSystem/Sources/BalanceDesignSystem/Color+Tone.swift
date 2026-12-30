@@ -14,8 +14,14 @@
         }
     }
 
-    extension Tone: ShapeStyle {}
-    extension Surface: ShapeStyle {}
+    // `ShapeStyle` has a default for `Resolved`, so the type has to be named.
+    extension Tone: ShapeStyle {
+        public typealias Resolved = Color.Resolved
+    }
+
+    extension Surface: ShapeStyle {
+        public typealias Resolved = Color.Resolved
+    }
 
     extension Aurora {
         /// For iPhone screens. The color stays in the upper half, behind the headline.

@@ -65,13 +65,13 @@
             }
         }
 
-        private func binding(_ keyPath: WritableKeyPath<ReminderPreferences, Bool>) -> Binding<Bool> {
+        private func binding(_ keyPath: WritableKeyPath<ReminderPreferences, Bool> & Sendable) -> Binding<Bool> {
             Binding {
                 model.reminders[keyPath: keyPath]
             } set: { value in
                 var preferences = model.reminders
                 preferences[keyPath: keyPath] = value
-                Task { await model.setReminders(preferences) }
+                Task { [preferences] in await model.setReminders(preferences) }
             }
         }
 
@@ -84,7 +84,7 @@
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
                 var preferences = model.reminders
                 preferences.breathingMinute = (parts.hour ?? 21) * 60 + (parts.minute ?? 0)
-                Task { await model.setReminders(preferences) }
+                Task { [preferences] in await model.setReminders(preferences) }
             }
         }
 

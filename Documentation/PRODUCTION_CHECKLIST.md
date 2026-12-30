@@ -1,7 +1,7 @@
 # Production checklist
 
-Balance is **not ready for release**. The calculations are tested. The code that talks to Apple's systems has never been
-compiled or run, because that needs a Mac.
+Balance is **not ready for release**. The calculations are tested. The Health and storage packages compile
+and pass their tests on a Mac. The apps themselves have not been built or run yet.
 
 ## Checked on Linux
 - [x] 101 package tests, including 200 random health histories and all simulated situations in six time zones and languages
@@ -14,7 +14,7 @@ compiled or run, because that needs a Mac.
 
 ## Blocks release
 1. [ ] Create the private GitHub repository and get the macOS CI green. Expect compile errors.
-2. [ ] Run the SwiftData and HealthKit tests, which exist only on Apple platforms.
+2. [x] Run the SwiftData and HealthKit mapping tests. They passed on a Mac on 29 December 2026.
 3. [ ] Review screenshots on the smallest and largest devices, in dark mode and with the largest text.
 4. [ ] Join the Apple Developer Program. Replace `com.example.balance` in `project.yml`.
 5. [ ] Try on a real iPhone and Apple Watch: permission, refused permission, background updates, sync both ways, deletion

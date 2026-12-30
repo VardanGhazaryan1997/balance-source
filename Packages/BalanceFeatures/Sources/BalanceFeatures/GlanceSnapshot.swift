@@ -69,8 +69,8 @@ public struct GlanceStore: Sendable {
             // file, so this is needed every time.
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
-            var file = file
-            try file.setResourceValues(values)
+            var written = file
+            try written.setResourceValues(values)
         #else
             try data.write(to: file, options: .atomic)
         #endif

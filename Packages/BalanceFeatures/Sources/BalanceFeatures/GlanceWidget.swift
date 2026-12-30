@@ -37,12 +37,13 @@
     /// Overnight HRV next to the usual range, for the Home Screen, Lock Screen, Smart Stack and
     /// watch faces.
     public struct GlanceWidget: Widget {
-        public static let kind = "glance"
+        /// Not tied to the main actor, because updates are requested from anywhere.
+        public nonisolated static let kind = "glance"
 
         public init() {}
 
         public var body: some WidgetConfiguration {
-            StaticConfiguration(kind: Self.kind, provider: GlanceProvider(store: .shared)) { entry in
+            StaticConfiguration(kind: Self.kind, provider: GlanceProvider(store: GlanceStore.shared)) { entry in
                 GlanceWidgetView(snapshot: entry.snapshot)
             }
             .configurationDisplayName("Overnight HRV")
