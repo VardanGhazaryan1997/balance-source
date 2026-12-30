@@ -38,29 +38,41 @@ jobs:
       - uses: actions/checkout@v5
       - name: Show tools
         run: xcodebuild -version && swift --version
+      # Later steps run even after a failure, so that one run shows as many errors as possible.
       - name: Test packages, including HealthKit mapping
-        run: bash scripts/test-packages.sh
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          bash scripts/test-packages.sh 2>&1 | tee artifacts/packages.log
       - name: Generate Xcode project
+        id: project
+        if: ${{ !cancelled() }}
         run: |
           brew install xcodegen
           xcodegen generate
       - name: Build watchOS app
+        if: ${{ !cancelled() && steps.project.outcome == 'success' }}
         run: |
           set -o pipefail
-          mkdir -p artifacts
           xcodebuild build -project Balance.xcodeproj -scheme BalanceWatch \
             -destination 'generic/platform=watchOS Simulator' \
-            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO | tee artifacts/watch-build.log
+            -derivedDataPath DerivedData -IDEBuildingContinueBuildingAfterErrors=YES \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee artifacts/watch-build.log
       - name: Build and test iOS app
+        if: ${{ !cancelled() && steps.project.outcome == 'success' }}
         run: |
           set -o pipefail
           device="$(bash scripts/simulator-id.sh iPhone)"
           xcodebuild test -project Balance.xcodeproj -scheme Balance \
             -destination "platform=iOS Simulator,id=$device" \
             -derivedDataPath DerivedData -resultBundlePath artifacts/ios.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee artifacts/ios-test.log
+            -IDEBuildingContinueBuildingAfterErrors=YES \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee artifacts/ios-test.log
       - name: Take screenshots
         run: bash scripts/screenshots.sh DerivedData artifacts/screenshots
+      - name: Summarize errors
+        if: ${{ !cancelled() }}
+        run: bash scripts/summarize-errors.sh artifacts | tee artifacts/errors.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
